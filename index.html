@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>学习小游戏 · 识字与算数</title>
+
+<!-- 平板必需：viewport-fit=cover 配合安全区；禁缩放避免误操作 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="学习小游戏">
+<meta name="theme-color" content="#7ec8e3">
+
+<style>
+:root {
+  --kai: "Kaiti SC", "STKaiti", KaiTi, "楷体", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html, body {
+  margin: 0; padding: 0; overflow: hidden; overscroll-behavior: none;
+  height: 100dvh;
+  font-family: var(--kai);
+  background: linear-gradient(#bfe8ff 0%, #cdeeff 45%, #f2fbff 100%);
+  color: #17394f;
+}
+body { position: fixed; inset: 0; touch-action: manipulation; }
+
+#stage { position: absolute; inset: 0; overflow: hidden; }
+
+.sun {
+  position: absolute; right: 7%; top: 6%;
+  width: 92px; height: 92px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fff3b0, #ffcf47 62%, #ffb62e);
+}
+.cloud {
+  position: absolute; height: 34px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  animation: drift linear infinite;
+}
+.cloud::before, .cloud::after {
+  content: ''; position: absolute; border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+}
+.cloud::before { width: 54px; height: 54px; left: 16%; top: -22px; }
+.cloud::after  { width: 38px; height: 38px; left: 48%; top: -14px; }
+.c1 { width: 130px; top: 12%; animation-duration: 62s; }
+.c2 { width: 96px;  top: 22%; animation-duration: 84s; animation-delay: -20s; opacity: .85; }
+@keyframes drift { from { transform: translateX(-22vw); } to { transform: translateX(112vw); } }
+
+#grass {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 16%;
+  background: linear-gradient(#a8dd72, #86c463);
+}
+
+#wrap {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(18px, 4vmin, 44px);
+  padding: calc(16px + var(--sat)) 24px calc(16px + var(--sab));
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(34px, 7vmin, 76px);
+  color: #10507a;
+  text-shadow: 0 4px 0 #fff;
+  letter-spacing: 6px;
+}
+.sub {
+  margin-top: -6px;
+  font-size: clamp(15px, 2.4vmin, 26px);
+  color: #6b93a8;
+}
+
+#cards {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: clamp(18px, 3.5vw, 44px);
+  width: 100%;
+  max-width: 1080px;
+}
+
+a.card {
+  flex: 1 1 300px;
+  max-width: 460px;
+  min-height: clamp(180px, 32vmin, 300px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(6px, 1.4vmin, 14px);
+  text-decoration: none;
+  background: rgba(255, 255, 255, .92);
+  border-radius: clamp(22px, 3.4vmin, 36px);
+  box-shadow: 0 10px 26px rgba(20, 70, 95, .16);
+  padding: clamp(16px, 3vmin, 34px);
+  transition: transform .15s ease;
+}
+a.card:active { transform: scale(.97); }
+
+.card .ico { font-size: clamp(56px, 11vmin, 116px); line-height: 1; }
+.card .name {
+  font-size: clamp(26px, 4.6vmin, 48px);
+  color: #10507a;
+}
+.card .desc {
+  font-size: clamp(14px, 2.2vmin, 24px);
+  color: #6b93a8;
+}
+
+.card.hanzi { border-bottom: clamp(6px, 1vmin, 10px) solid #4a90d9; }
+.card.math  { border-bottom: clamp(6px, 1vmin, 10px) solid #f5a623; }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="sun"></div>
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div id="grass"></div>
+
+  <div id="wrap">
+    <div>
+      <h1>学习小游戏</h1>
+      <div class="sub">认一认，算一算，点一个开始吧～</div>
+    </div>
+
+    <div id="cards">
+      <a class="card hanzi" href="hanzi/">
+        <div class="ico">⛵</div>
+        <div class="name">汉字帆船</div>
+        <div class="desc">听读音，找出写着这个字的小船</div>
+      </a>
+
+      <a class="card math" href="math/">
+        <div class="ico">🧮</div>
+        <div class="name">数学方块</div>
+        <div class="desc">十以内的加法、减法、拆分与合成</div>
+      </a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

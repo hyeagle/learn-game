@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>汉字帆船 · 儿童识字游戏</title>
+
+<!-- 平板必需：viewport-fit=cover 配合安全区；禁缩放避免误操作 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- 平板必需：iPad「添加到主屏幕」后全屏运行 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="汉字帆船">
+<meta name="theme-color" content="#7ec8e3">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="stage">
+
+  <div id="sky">
+    <div class="sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="hill h1"></div>
+    <div class="hill h2"></div>
+  </div>
+
+  <div id="grass"></div>
+
+  <div id="river">
+    <div class="wave w1"></div>
+    <div class="wave w2"></div>
+  </div>
+
+  <div id="ships"></div>
+  <div id="fx"></div>
+
+  <!-- 顶部大字幕：朗读内容同步显示，逐词高亮（放顶部是为了不遮挡河里的小船） -->
+  <div id="subtitle" class="hidden">
+    <div class="sub-box">
+      <div class="sub-char">
+        <span class="py"></span>
+        <span class="ch"></span>
+      </div>
+      <div class="sub-words">
+        <span class="w" data-i="1"></span>
+        <span class="dot">·</span>
+        <span class="w" data-i="2"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- HUD 放底部：iPad 顶部下拉是通知/控制中心手势，按钮放顶部会被系统截走 -->
+  <div id="hud">
+    <div class="stat"><span class="ico">⭐</span><span id="score">0</span></div>
+    <div class="stat"><span class="ico">🌟</span><span id="learned">0</span><span class="unit">/100</span></div>
+    <div class="spacer"></div>
+    <button id="btnSound" class="btn" type="button">🔊 声音</button>
+    <button id="btnCount" class="btn" type="button">⛵ 字数</button>
+    <button id="btnVoice" class="btn" type="button">🗣 换声音</button>
+    <button id="btnRate"  class="btn" type="button">🐢 语速</button>
+    <button id="btnPause" class="btn" type="button">⏸ 暂停</button>
+    <button id="btnReset" class="btn" type="button">⟳ 重来</button>
+  </div>
+
+  <!-- 字数档位面板：点「⛵ 字数」弹出，选完立即生效（选择会记住） -->
+  <div id="countPanel" class="hidden">
+    <div class="cp-title">河面上同时放几个字</div>
+    <div class="cp-chips"></div>
+  </div>
+
+  <div id="banner" class="hidden"></div>
+  <div id="tip" class="hidden"></div>
+</div>
+
+<!-- 首屏：必须在用户点击「开始」时同步解锁语音 -->
+<div id="startScreen">
+  <div class="panel">
+    <h1>汉字帆船</h1>
+    <p class="lead">听一听，找出写着这个字的小船，点它一下～</p>
+    <button id="startBtn" type="button">▶ 开始游戏</button>
+
+    <a class="back" href="../index.html">⌂ 返回选择游戏</a>
+    <p class="hint">iPad / 平板请<b>横屏</b>使用，并确认侧边<b>静音开关已关闭</b>、音量已调大。</p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

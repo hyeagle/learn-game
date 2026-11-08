@@ -1,0 +1,396 @@
+/* 汉字帆船 - 样式与动画
+ * 性能约定（平板）：只做 transform / opacity 动画，禁止大面积 blur、box-shadow 动画
+ */
+
+:root {
+  --sky-a: #cdeeff;
+  --sky-b: #f2fbff;
+  --river-a: #83d6ea;
+  --river-b: #2f96b8;
+  --grass-a: #a8dd72;
+  --grass-b: #86c463;
+
+  --ship-w: 132px;
+  --ship-h: 148px;
+  --hanzi: 64px;
+  --btn: 58px;
+  --kai: "Kaiti SC", "STKaiti", KaiTi, "楷体", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* 触摸设备（平板）：按钮更大，方便手指点 */
+@media (pointer: coarse) {
+  :root { --btn: 84px; }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: calc(var(--vh, 1vh) * 100);   /* 兜底 */
+  height: 100dvh;                        /* iPadOS 地址栏伸缩时也不抖 */
+  font-family: var(--kai);
+  background: var(--sky-a);
+  color: #17394f;
+}
+
+body { position: fixed; inset: 0; touch-action: manipulation; }
+
+#stage { position: absolute; inset: 0; overflow: hidden; }
+
+/* ---------- 天空 ---------- */
+#sky { position: absolute; inset: 0; background: linear-gradient(#bfe8ff 0%, var(--sky-a) 45%, var(--sky-b) 100%); }
+
+.sun {
+  position: absolute; right: 7%; top: 6%;
+  width: 90px; height: 90px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fff3b0, #ffcf47 62%, #ffb62e);
+}
+
+.cloud {
+  position: absolute; height: 34px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  animation: drift linear infinite;
+}
+.cloud::before, .cloud::after {
+  content: ''; position: absolute; border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+}
+.cloud::before { width: 54px; height: 54px; left: 16%; top: -22px; }
+.cloud::after  { width: 38px; height: 38px; left: 48%; top: -14px; }
+.c1 { width: 130px; top: 9%;  animation-duration: 62s; }
+.c2 { width: 96px;  top: 17%; animation-duration: 84s; animation-delay: -20s; opacity: .85; }
+.c3 { width: 150px; top: 4%;  animation-duration: 100s; animation-delay: -55s; opacity: .75; }
+@keyframes drift { from { transform: translateX(-22vw); } to { transform: translateX(112vw); } }
+
+/* 远山：底边刚好落在河的上沿（28% 处 -> bottom:72%） */
+.hill {
+  position: absolute; bottom: 82%;
+  height: 16%; border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  background: #9ad46f;
+}
+.h1 { left: -6%;  width: 46%; background: #93cf69; }
+.h2 { right: -4%; width: 40%; background: #86c463; height: 12%; }
+
+#grass {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 20%;
+  background: linear-gradient(var(--grass-a), var(--grass-b));
+}
+
+/* ---------- 大河 ---------- */
+#river {
+  position: absolute; left: 0; right: 0; top: 18%; height: 62%;
+  background: linear-gradient(#8fdcee 0%, var(--river-a) 22%, #59bcd8 60%, var(--river-b) 100%);
+  overflow: hidden;
+}
+#river::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background: rgba(255, 255, 255, .45);
+}
+
+.wave {
+  position: absolute; left: -25%; width: 150%; height: 46px;
+  background-repeat: repeat-x;
+  background-size: 220px 46px;
+  animation: waveMove linear infinite;
+  will-change: transform;
+}
+.w1 {
+  top: 6%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='46'%3E%3Cpath d='M0 24 Q55 4 110 24 T220 24 V46 H0Z' fill='rgba(255,255,255,0.28)'/%3E%3C/svg%3E");
+  animation-duration: 7s; opacity: .8;
+}
+.w2 {
+  top: 52%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='46'%3E%3Cpath d='M0 24 Q55 44 110 24 T220 24 V46 H0Z' fill='rgba(255,255,255,0.16)'/%3E%3C/svg%3E");
+  animation-duration: 11s;
+}
+@keyframes waveMove { from { transform: translateX(0); } to { transform: translateX(220px); } }
+
+/* ---------- 帆船 ---------- */
+#ships, #fx { position: absolute; inset: 0; }
+#fx { pointer-events: none; }
+
+.ship {
+  position: absolute; left: 0; top: 0;
+  width: var(--ship-w); height: var(--ship-h);
+  cursor: pointer; will-change: transform;
+}
+.ship .sinkWrap { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.ship .bob { position: absolute; inset: 0; animation: bob 2.8s ease-in-out infinite; }
+@keyframes bob {
+  0%, 100% { transform: translateY(-4px) rotate(-1.4deg); }
+  50%      { transform: translateY(5px)  rotate(1.4deg); }
+}
+.ship .mast {
+  position: absolute; left: 72%; top: 2%; width: 5px; height: 72%;
+  margin-left: -2px; background: #8b5e3c; border-radius: 3px;
+}
+.ship .sail {
+  position: absolute; left: 3%; top: 2%; width: 70%; height: 74%;
+  background: linear-gradient(#ffffff, #eef6fb);
+  border-radius: 8px 30px 26px 8px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .16);
+  transition: box-shadow .25s ease, transform .25s ease;
+}
+.ship .sail .hz {
+  font-family: var(--kai);
+  font-size: var(--hanzi);
+  line-height: 1; color: #1e4160;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, .9);
+}
+.ship .hull {
+  position: absolute; left: 0; bottom: 0; width: 100%; height: 26%;
+  background: linear-gradient(#d29a63, #8f5a34);
+  clip-path: polygon(0% 0%, 100% 0%, 78% 100%, 22% 100%);
+}
+.ship .hull::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 14%; height: 16%;
+  background: rgba(255, 255, 255, .4);
+}
+/* 船底的白浪（用径向渐变代替 blur，平板更省性能） */
+.ship .wake {
+  position: absolute; left: -8%; bottom: -4%; width: 116%; height: 18%;
+  border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 72%);
+}
+
+/* 当前要找的船：故意不做任何视觉标记。
+   一旦给它描金边 / 放大，孩子就会靠颜色和大小找答案，而不是靠听读音认字；
+   现在所有小船长得一模一样，只能听音辨字。只保留 z-index 让目标船在最上层。 */
+.ship.target { z-index: 6; }
+
+/* config.js 里把 TARGET_HIGHLIGHT 改成 true，目标船才会描金边 + 放大。
+   默认关闭：一旦有颜色和大小的区别，孩子就会靠眼睛找答案，而不是靠耳朵认字。 */
+body.hl .ship.target .sail {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 7px rgba(255, 214, 74, .8), 0 10px 18px rgba(0, 0, 0, .2);
+}
+
+/* 击沉 */
+.ship.sinking { z-index: 7; pointer-events: none; }
+.ship.sinking .bob { animation: none; }
+.ship.sinking .sinkWrap { animation: sink 1.2s cubic-bezier(.4, 0, .7, 1) forwards; }
+@keyframes sink {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(70px) rotate(24deg); opacity: 0; }
+}
+
+/* 点错：摇一摇 */
+.ship.wrong .bob { animation: shake .45s ease-in-out; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25%      { transform: translateX(-11px) rotate(-5deg); }
+  75%      { transform: translateX(11px) rotate(5deg); }
+}
+
+/* ---------- 水花 / 气泡 ---------- */
+.splash { position: absolute; width: 0; height: 0; }
+.splash i {
+  position: absolute; left: 0; top: 0;
+  width: 16px; height: 16px; margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .95);
+  animation: drop .9s ease-out forwards;
+}
+@keyframes drop {
+  0%   { transform: translate(0, 0) scale(.4); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.15); opacity: 0; }
+}
+.bubble {
+  position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  border-radius: 50%; border: 2px solid rgba(255, 255, 255, .85);
+  animation: rise 1.1s ease-out forwards;
+}
+@keyframes rise {
+  0%   { transform: translate(0, 0) scale(.5); opacity: .95; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1.2); opacity: 0; }
+}
+
+/* ---------- 顶部字幕 ---------- */
+#subtitle {
+  position: absolute; left: 0; right: 0;
+  top: calc(10px + var(--sat));
+  text-align: center; pointer-events: none;
+  transition: opacity .3s ease;
+}
+#subtitle .sub-box {
+  display: inline-flex; align-items: center; gap: clamp(14px, 2.4vmin, 32px);
+  padding: 8px clamp(18px, 3vmin, 38px);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .78);
+  box-shadow: 0 6px 18px rgba(20, 70, 95, .14);
+}
+#subtitle .sub-char { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+/* 只留拼音和组词，把「正在读的那个字」藏起来，逼孩子靠听音找字 */
+#subtitle.nochar .sub-char { display: none; }
+#subtitle .py {
+  font-size: clamp(14px, 1.9vmin, 24px); color: #2b7b98; letter-spacing: 2px; height: 1.25em;
+}
+#subtitle .ch {
+  font-family: var(--kai);
+  font-size: clamp(40px, 6.6vmin, 84px);
+  line-height: 1; color: #10405e;
+  transition: color .2s ease, transform .2s ease;
+}
+#subtitle .sub-words { font-family: var(--kai); white-space: nowrap; }
+#subtitle .sub-words .w {
+  display: inline-block;
+  font-size: clamp(22px, 3.5vmin, 46px);
+  color: #20546f; padding: 4px 10px; border-radius: 14px;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+#subtitle .sub-words .dot { color: #8fb6c8; font-size: clamp(18px, 2.8vmin, 36px); }
+#subtitle .on { background: #ffd647; color: #7a3d00; transform: scale(1.06); }
+#subtitle .ch.on { background: transparent; color: #d95700; transform: scale(1.08); }
+
+.hidden { opacity: 0; pointer-events: none; }
+
+/* ---------- HUD（底部） ---------- */
+#hud {
+  position: absolute; left: var(--sal); right: var(--sar);
+  bottom: calc(10px + var(--sab));
+  display: flex; align-items: center; gap: 12px;
+  /* 按钮变多后，窄屏（竖屏 iPad）放不下时换行，绝不按钮被挤出屏幕外 */
+  flex-wrap: wrap; row-gap: 8px;
+  padding: 0 14px;
+  transition: opacity .25s ease;
+}
+body:not(.started) #hud { opacity: 0; }
+#hud .stat {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  min-height: var(--btn);
+  padding: 0 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, .82);
+  font-size: clamp(20px, 2.8vmin, 34px);
+  color: #14435f;
+}
+#hud .stat .ico { font-size: .9em; }
+#hud .stat .unit { font-size: .6em; color: #6b93a8; }
+#hud .spacer { flex: 1 1 0; min-width: 0; }
+#hud .btn {
+  min-width: var(--btn); min-height: var(--btn);
+  padding: 0 18px; border: none; border-radius: 999px;
+  background: rgba(255, 255, 255, .88);
+  font-family: var(--kai);
+  font-size: clamp(16px, 2.2vmin, 26px); color: #14435f;
+  cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .12);
+  /* 名字再长也不会把 HUD 撑爆 */
+  max-width: 6.5em; padding: 0 14px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#hud .btn:active { transform: scale(.94); }
+
+/* ---------- 字数档位面板 ---------- */
+#countPanel {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--btn) + 26px + var(--sab));
+  padding: 12px 18px 14px; border-radius: 20px;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 8px 22px rgba(20, 70, 95, .18);
+  text-align: center; pointer-events: auto;
+  transition: opacity .22s ease;
+}
+#countPanel .cp-title {
+  font-size: clamp(14px, 1.9vmin, 22px); color: #6b93a8; margin-bottom: 10px;
+}
+#countPanel .cp-chips { display: flex; gap: clamp(6px, 1vmin, 12px); }
+#countPanel .cp-chip {
+  width: clamp(52px, 7vmin, 76px); height: clamp(52px, 7vmin, 76px);
+  border: none; border-radius: 18px;
+  background: #eef6fb; color: #14435f;
+  font-family: var(--kai); font-size: clamp(20px, 2.8vmin, 32px);
+  cursor: pointer; touch-action: manipulation;
+}
+#countPanel .cp-chip:active { transform: scale(.92); }
+#countPanel .cp-chip.on {
+  background: #ffd647; color: #7a3d00;
+  box-shadow: 0 0 0 3px rgba(255, 214, 74, .45);
+}
+
+/* ---------- 提示条 ---------- */
+#banner {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--btn) + 26px + var(--sab));
+  max-width: 86vw; padding: 12px 20px; border-radius: 16px;
+  background: rgba(255, 244, 190, .96); color: #7a4b00;
+  font-size: clamp(15px, 2vmin, 24px); text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+  transition: opacity .3s ease;
+}
+#tip {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--btn) + 96px + var(--sab));
+  padding: 12px 22px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); color: #1d5b7a;
+  font-size: clamp(17px, 2.4vmin, 28px);
+  transition: opacity .4s ease;
+}
+
+/* 点错时的气泡提示 */
+.toast {
+  position: absolute; transform: translate(-50%, -50%);
+  padding: 10px 20px; border-radius: 999px;
+  background: rgba(255, 255, 255, .95); color: #1d5b7a;
+  font-size: clamp(18px, 2.6vmin, 30px); white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .16);
+  animation: toastUp 1.4s ease-out forwards;
+}
+@keyframes toastUp {
+  0%   { transform: translate(-50%, -50%) scale(.7); opacity: 0; }
+  20%  { transform: translate(-50%, -60%) scale(1); opacity: 1; }
+  80%  { transform: translate(-50%, -80%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -110%) scale(.95); opacity: 0; }
+}
+
+/* ---------- 首屏 ---------- */
+#startScreen {
+  position: absolute; inset: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(180, 226, 245, .96);
+  padding: calc(20px + var(--sat)) calc(20px + var(--sar)) calc(20px + var(--sab)) calc(20px + var(--sal));
+  text-align: center;
+}
+#startScreen.gone { display: none; }
+#startScreen .panel { max-width: 90vw; }
+#startScreen h1 {
+  margin: 0 0 14px; font-family: var(--kai);
+  font-size: clamp(40px, 8vmin, 92px); color: #10507a;
+  text-shadow: 0 4px 0 #fff;
+}
+#startScreen .lead { margin: 0 0 28px; font-size: clamp(18px, 2.8vmin, 32px); color: #2b6b86; }
+#startBtn {
+  min-height: calc(var(--btn) * 1.2); min-width: 260px;
+  padding: 0 40px; border: none; border-radius: 999px;
+  background: linear-gradient(#ffd24a, #ffb52e);
+  font-family: var(--kai); font-size: clamp(24px, 4vmin, 46px);
+  color: #7a3d00; cursor: pointer;
+  box-shadow: 0 8px 0 #d98f12, 0 12px 20px rgba(0, 0, 0, .18);
+}
+#startBtn:active { transform: translateY(4px); box-shadow: 0 4px 0 #d98f12; }
+#startScreen .hint { margin-top: 26px; font-size: clamp(14px, 2vmin, 24px); color: #4d7d92; }
+#startScreen .back {
+  display: inline-block; margin-top: 18px;
+  color: #2b7b98; text-decoration: none;
+  font-size: clamp(16px, 2.2vmin, 26px);
+  padding: 8px 18px; border-radius: 999px;
+  background: rgba(255, 255, 255, .7);
+}
+
+/* 通关庆祝 */
+#startScreen.win { background: rgba(255, 246, 214, .97); }

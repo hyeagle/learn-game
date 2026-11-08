@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>数学方块 · 十以内加减法</title>
+
+<!-- 平板必需：viewport-fit=cover 配合安全区；禁缩放避免误操作 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- 平板必需：iPad「添加到主屏幕」后全屏运行 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="数学方块">
+<meta name="theme-color" content="#7ec8e3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234a90d9'/%3E%3Ctext x='90' y='122' font-size='110' text-anchor='middle' fill='%23fff'%3E%2B%3C/text%3E%3C/svg%3E">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="stage">
+
+  <div id="sky">
+    <div class="sun"></div>
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+  </div>
+  <div id="grass"></div>
+
+  <div id="main">
+
+    <!-- 题目卡：点一下可以把题目再读一遍 -->
+    <div id="qcard" title="点一下再听一遍题目">
+      <div id="qwrap"></div>
+    </div>
+
+    <!-- 中间区域：没答之前是提示，答对之后变成方块动画 -->
+    <div id="mid">
+      <div id="animcard" class="hidden">
+        <div id="blocks"></div>
+      </div>
+      <div id="think">听一听，想一想～</div>
+    </div>
+
+    <!-- 三个选项 -->
+    <div id="options"></div>
+  </div>
+
+  <!-- HUD 放底部：iPad 顶部下拉是通知/控制中心手势，按钮放顶部会被系统截走 -->
+  <div id="hud">
+    <div class="stat"><span class="ico">⭐</span><span id="score">0</span></div>
+    <div class="stat"><span class="ico">🧮</span><span id="qcount">0</span><span class="unit">题</span></div>
+    <div class="spacer"></div>
+    <button id="btnMode"  class="btn" type="button">🎲 混合</button>
+    <button id="btnSound" class="btn" type="button">🔊 声音</button>
+    <button id="btnVoice" class="btn" type="button">🗣 换声音</button>
+    <button id="btnRate"  class="btn" type="button">🐢 中</button>
+    <button id="btnReset" class="btn" type="button">⟳ 重来</button>
+  </div>
+
+  <div id="tip" class="hidden"></div>
+</div>
+
+<!-- 首屏：必须在用户点击「开始」时同步解锁语音 -->
+<div id="startScreen">
+  <div class="panel">
+    <h1>数学方块</h1>
+    <p class="lead">听一听题目，点出正确的数字，看小方块表演～</p>
+
+    <div class="mode-title">先选一种玩法</div>
+    <div id="modeChips">
+      <button class="mchip" data-m="add"     type="button">➕ 加法</button>
+      <button class="mchip" data-m="sub"     type="button">➖ 减法</button>
+      <button class="mchip" data-m="split"   type="button">🌵 拆分</button>
+      <button class="mchip" data-m="combine" type="button">🧩 合成</button>
+      <button class="mchip" data-m="mix"     type="button">🎲 混合</button>
+    </div>
+
+    <button id="startBtn" type="button">▶ 开始游戏</button>
+
+    <a class="back" href="../index.html">⌂ 返回选择游戏</a>
+    <p class="hint">iPad / 平板请<b>横屏</b>使用，并确认侧边<b>静音开关已关闭</b>、音量已调大。</p>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="audio.js"></script>
+<script src="math.js"></script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+/* 数学方块 - 样式与动画
+ * 性能约定（平板）：方块动画只动 transform / opacity / background-color，
+ * 禁止大面积 blur、box-shadow 动画
+ */
+
+:root {
+  --sky-a: #cdeeff;
+  --sky-b: #f2fbff;
+  --grass-a: #a8dd72;
+  --grass-b: #86c463;
+
+  --blk-a: #4a90d9;      /* 左组 / 保留组：蓝 */
+  --blk-b: #f5a623;      /* 右组：橙 */
+  --blk-n: #45b8a5;      /* 拆分前的整组：青 */
+  --blk-r: #e2574a;      /* 被去掉的：红 */
+
+  --bs: 52px;            /* 方块边长，动画时按容器尺寸重算 */
+  --btn: 58px;
+  --kai: "Kaiti SC", "STKaiti", KaiTi, "楷体", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+/* 触摸设备（平板）：按钮更大，方便手指点 */
+@media (pointer: coarse) {
+  :root { --btn: 84px; }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  height: calc(var(--vh, 1vh) * 100);   /* 兜底 */
+  height: 100dvh;                        /* iPadOS 地址栏伸缩时也不抖 */
+  font-family: var(--kai);
+  background: var(--sky-a);
+  color: #17394f;
+}
+
+body { position: fixed; inset: 0; touch-action: manipulation; }
+
+#stage { position: absolute; inset: 0; overflow: hidden; }
+
+/* ---------- 天空 / 草地 ---------- */
+#sky { position: absolute; inset: 0; background: linear-gradient(#bfe8ff 0%, var(--sky-a) 45%, var(--sky-b) 100%); }
+
+.sun {
+  position: absolute; right: 7%; top: 5%;
+  width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #fff3b0, #ffcf47 62%, #ffb62e);
+}
+
+.cloud {
+  position: absolute; height: 32px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  animation: drift linear infinite;
+}
+.cloud::before, .cloud::after {
+  content: ''; position: absolute; border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+}
+.cloud::before { width: 50px; height: 50px; left: 16%; top: -20px; }
+.cloud::after  { width: 36px; height: 36px; left: 48%; top: -13px; }
+.c1 { width: 130px; top: 8%;  animation-duration: 62s; }
+.c2 { width: 96px;  top: 16%; animation-duration: 84s; animation-delay: -20s; opacity: .85; }
+.c3 { width: 150px; top: 3%;  animation-duration: 100s; animation-delay: -55s; opacity: .75; }
+@keyframes drift { from { transform: translateX(-22vw); } to { transform: translateX(112vw); } }
+
+#grass {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 11%;
+  background: linear-gradient(var(--grass-a), var(--grass-b));
+}
+
+/* ---------- 主区域：题目 / 动画 / 选项 ---------- */
+#main {
+  position: absolute; left: 0; right: 0; top: 0;
+  bottom: calc(var(--btn) + 26px + var(--sab));
+  display: flex; flex-direction: column; align-items: stretch;
+  padding: calc(10px + var(--sat)) 22px 4px;
+  gap: 12px;
+}
+
+/* 题目卡（点一下可以再听一遍题目） */
+#qcard {
+  flex: 0 0 31%;
+  min-height: 110px;
+  background: rgba(255, 255, 255, .92);
+  border-radius: 26px;
+  box-shadow: 0 6px 18px rgba(20, 70, 95, .12);
+  display: flex; align-items: center; justify-content: center;
+  padding: 6px 22px;
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+#qcard:active { transform: scale(.985); }
+#qwrap { width: 100%; height: 100%; }
+#qwrap svg { width: 100%; height: 100%; display: block; }
+
+/* 题面数字：SVG viewBox 单位。必须显式设置，否则继承 body 的 16px 会非常小 */
+.qd     { font-family: var(--kai); fill: #10405e; font-size: 78px; }
+.qop    { font-family: var(--kai); fill: #2b7b98; font-size: 62px; }
+.qline  { stroke: #2b7b98; stroke-width: 6; stroke-linecap: round; }
+.qbox   {
+  fill: rgba(255, 255, 255, .55);
+  stroke: #2b7b98; stroke-width: 4; stroke-dasharray: 12 9;
+}
+.qans   {
+  font-family: var(--kai); fill: #c9540a; font-size: 78px;
+  opacity: 0;
+  transform-box: fill-box; transform-origin: center;
+}
+/* 答对之后：方框消失，答案蹦出来 */
+#qcard.answered .qbox { opacity: 0; }
+#qcard.answered .qans {
+  opacity: 1;
+  animation: qpop .5s cubic-bezier(.2, 1.7, .4, 1);
+}
+@keyframes qpop {
+  from { transform: scale(.25); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* 中间区域：没答之前是提示，答对之后变成方块动画 */
+#mid { flex: 1 1 auto; position: relative; min-height: 100px; }
+
+#think {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(18px, 3.2vmin, 36px); color: #7ba7bd;
+  letter-spacing: 2px;
+  pointer-events: none;                 /* 只是提示文字，绝不能挡住下面的点击 */
+}
+
+#animcard {
+  position: absolute; inset: 0;
+  background: rgba(255, 255, 255, .55);
+  border-radius: 26px;
+  overflow: hidden;
+}
+#blocks { position: absolute; inset: 0; }
+
+/* ---------- 方块 ---------- */
+.blk {
+  position: absolute; left: 0; top: 0;
+  width: var(--bs); height: var(--bs);
+  border-radius: 24%;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .16), inset 0 3px 0 rgba(255, 255, 255, .4);
+  will-change: transform, opacity;
+  transition: transform .9s cubic-bezier(.55, .06, .35, 1),
+              opacity .8s ease .1s,
+              background-color .8s ease;
+}
+.blk.pre { transition: none; }               /* 摆初始位置时不触发过渡 */
+.blk.cA { background: var(--blk-a); }
+.blk.cB { background: var(--blk-b); }
+.blk.cN { background: var(--blk-n); }
+.blk.cR { background: var(--blk-r); }
+
+.blabel {
+  position: absolute; left: 0; top: 0;
+  font-family: var(--kai);
+  font-size: calc(var(--bs) * .85);
+  color: #10405e;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+.blabel.show { opacity: 1; }
+.blabel.hide { opacity: 0; }
+
+.bop {
+  position: absolute; left: 0; top: 0;
+  font-family: var(--kai);
+  font-size: calc(var(--bs) * 1.05);
+  color: #6b93a8;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+.bop.show { opacity: 1; }
+
+/* ---------- 选项 ---------- */
+#options {
+  flex: 0 0 auto;
+  height: calc(var(--btn) + 52px);
+  display: flex; gap: clamp(12px, 2.4vw, 30px);
+  padding-left: var(--sal); padding-right: var(--sar);
+}
+.opt {
+  flex: 1 1 0;
+  min-width: 0;
+  border: none; border-radius: 26px;
+  background: rgba(255, 255, 255, .94);
+  font-family: var(--kai);
+  font-size: clamp(44px, 9vmin, 96px); color: #10405e;
+  font-weight: bold;
+  cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 5px 14px rgba(20, 70, 95, .14);
+}
+.opt:active { transform: scale(.95); }
+#options.done .opt { opacity: .4; pointer-events: none; }
+#options.done .opt.right { opacity: 1; background: #d9f4d3; }
+.opt.wrong { animation: shake .5s ease-in-out; background: #fde0dc; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-13px); }
+  40%      { transform: translateX(11px); }
+  60%      { transform: translateX(-8px); }
+  80%      { transform: translateX(5px); }
+}
+
+/* ---------- HUD（底部） ---------- */
+#hud {
+  position: absolute; left: var(--sal); right: var(--sar);
+  bottom: calc(10px + var(--sab));
+  display: flex; align-items: center; gap: 12px;
+  flex-wrap: wrap; row-gap: 8px;
+  padding: 0 14px;
+  transition: opacity .25s ease;
+}
+body:not(.started) #hud { opacity: 0; }
+#hud .stat {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  min-height: var(--btn);
+  padding: 0 16px; border-radius: 999px;
+  background: rgba(255, 255, 255, .82);
+  font-size: clamp(20px, 2.8vmin, 34px);
+  color: #14435f;
+}
+#hud .stat .ico { font-size: .9em; }
+#hud .stat .unit { font-size: .6em; color: #6b93a8; }
+#hud .spacer { flex: 1 1 0; min-width: 0; }
+#hud .btn {
+  min-width: var(--btn); min-height: var(--btn);
+  padding: 0 14px; border: none; border-radius: 999px;
+  background: rgba(255, 255, 255, .88);
+  font-family: var(--kai);
+  font-size: clamp(16px, 2.2vmin, 26px); color: #14435f;
+  cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .12);
+  max-width: 6.5em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#hud .btn:active { transform: scale(.94); }
+
+/* ---------- 提示条 ---------- */
+#tip {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--btn) + 96px + var(--sab));
+  padding: 12px 22px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); color: #1d5b7a;
+  font-size: clamp(17px, 2.4vmin, 28px);
+  transition: opacity .4s ease;
+}
+
+.hidden { opacity: 0 !important; pointer-events: none !important; }
+
+/* ---------- 首屏 ---------- */
+#startScreen {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(207, 238, 255, .92);
+  backdrop-filter: blur(3px);
+  padding: calc(20px + var(--sat)) calc(20px + var(--sar)) calc(20px + var(--sab)) calc(20px + var(--sal));
+  text-align: center;
+}
+#startScreen.gone { display: none; }
+#startScreen .panel { max-width: 92vw; }
+#startScreen h1 {
+  margin: 0 0 14px; font-family: var(--kai);
+  font-size: clamp(40px, 8vmin, 92px); color: #10507a;
+  text-shadow: 0 4px 0 #fff;
+}
+#startScreen .lead { margin: 0 0 24px; font-size: clamp(18px, 2.8vmin, 32px); color: #2b6b86; }
+
+.mode-title {
+  font-size: clamp(16px, 2.4vmin, 26px); color: #6b93a8; margin-bottom: 12px;
+}
+#modeChips {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: clamp(8px, 1.4vw, 16px);
+  margin: 0 auto 28px; max-width: 640px;
+}
+.mchip {
+  border: none; border-radius: 999px;
+  padding: 0 clamp(16px, 2.4vw, 28px); height: clamp(52px, 7vmin, 76px);
+  background: rgba(255, 255, 255, .9); color: #14435f;
+  font-family: var(--kai); font-size: clamp(17px, 2.4vmin, 28px);
+  cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 3px 8px rgba(20, 70, 95, .12);
+}
+.mchip:active { transform: scale(.94); }
+.mchip.on {
+  background: #ffd647; color: #7a3d00;
+  box-shadow: 0 0 0 3px rgba(255, 214, 74, .45);
+}
+
+#startBtn {
+  border: none; border-radius: 999px;
+  padding: 0 58px; height: clamp(64px, 9vmin, 104px);
+  background: linear-gradient(#ffd94d, #ffb62e);
+  font-family: var(--kai); font-size: clamp(24px, 4vmin, 44px); color: #7a4b00;
+  cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 8px 18px rgba(184, 120, 0, .3);
+}
+#startBtn:active { transform: scale(.96); }
+
+#startScreen .back {
+  display: inline-block; margin-top: 20px;
+  color: #2b7b98; text-decoration: none;
+  font-size: clamp(16px, 2.2vmin, 26px);
+  padding: 8px 18px; border-radius: 999px;
+  background: rgba(255, 255, 255, .7);
+}
+#startScreen .hint {
+  margin: 18px 0 0; font-size: clamp(13px, 1.9vmin, 22px); color: #7ba7bd;
+}
