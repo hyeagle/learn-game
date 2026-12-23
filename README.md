@@ -4,7 +4,7 @@
 
 | 游戏 | 地址 | 玩法 |
 |---|---|---|
-| ⛵ [汉字帆船](hanzi/) | `http://<IP>:8090/hanzi/` | 听读音，从河里的小帆船上找出写着这个字的船，点它击沉 |
+| ⛵ [汉字帆船](hanzi/) | `http://<IP>:8090/hanzi/` | 听读音，从河里的小帆船上找出写着这个字的船，点它击沉；200 个字分 3 个模块，首屏可多选模块组成本轮字库 |
 | 🧮 [数学方块](math/) | `http://<IP>:8090/math/` | 十以内的加法、减法、拆分与合成，答对小方块会演示过程 |
 
 打开根地址 `http://<IP>:8090/` 会先看到**选择页**，点卡片进入对应的游戏；
@@ -56,7 +56,7 @@ learn-game/
 ├── hanzi/             ⛵ 汉字帆船（识字游戏，详见 hanzi/README.md）
 │   ├── index.html / style.css / config.js / data.js / audio.js / game.js
 │   ├── generate_audio.py     重新生成朗读音频
-│   └── audio/                100 个字的神经网络语音（约 1.9 MB）
+│   └── audio/                200 个字的神经网络语音
 └── math/              🧮 数学方块（十以内加减法，详见 math/README.md）
     ├── index.html / style.css / config.js / audio.js / math.js
     ├── generate_math_audio.py   重新生成朗读音频

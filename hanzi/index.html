@@ -58,7 +58,7 @@
   <!-- HUD 放底部：iPad 顶部下拉是通知/控制中心手势，按钮放顶部会被系统截走 -->
   <div id="hud">
     <div class="stat"><span class="ico">⭐</span><span id="score">0</span></div>
-    <div class="stat"><span class="ico">🌟</span><span id="learned">0</span><span class="unit">/100</span></div>
+    <div class="stat"><span class="ico">🌟</span><span id="learned">0</span><span class="unit" id="learnedTotal">/100</span></div>
     <div class="spacer"></div>
     <button id="btnSound" class="btn" type="button">🔊 声音</button>
     <button id="btnCount" class="btn" type="button">⛵ 字数</button>
@@ -83,6 +83,13 @@
   <div class="panel">
     <h1>汉字帆船</h1>
     <p class="lead">听一听，找出写着这个字的小船，点它一下～</p>
+
+    <!-- 模块选择：可多选，选择会记住；至少选一个 -->
+    <div class="mods">
+      <div class="mods-title">选择要玩的汉字模块（可多选）</div>
+      <div id="modChips" class="mod-chips"></div>
+    </div>
+
     <button id="startBtn" type="button">▶ 开始游戏</button>
 
     <a class="back" href="../index.html">⌂ 返回选择游戏</a>

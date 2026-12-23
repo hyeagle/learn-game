@@ -345,6 +345,7 @@ body:not(.started) #hud { opacity: 0; }
 /* 点错时的气泡提示 */
 .toast {
   position: absolute; transform: translate(-50%, -50%);
+  z-index: 60;    /* 首屏也能弹出（比如「至少要选一个模块哦」） */
   padding: 10px 20px; border-radius: 999px;
   background: rgba(255, 255, 255, .95); color: #1d5b7a;
   font-size: clamp(18px, 2.6vmin, 30px); white-space: nowrap;
@@ -394,3 +395,37 @@ body:not(.started) #hud { opacity: 0; }
 
 /* 通关庆祝 */
 #startScreen.win { background: rgba(255, 246, 214, .97); }
+
+/* ---------- 首屏模块选择 ---------- */
+#startScreen .mods {
+  margin: 0 auto 24px;
+  display: inline-block;
+  padding: clamp(10px, 1.6vmin, 18px) clamp(14px, 2.4vmin, 26px);
+  border-radius: clamp(16px, 2.6vmin, 26px);
+  background: rgba(255, 255, 255, .75);
+  box-shadow: 0 4px 14px rgba(20, 70, 95, .10);
+}
+#startScreen .mods-title {
+  font-size: clamp(15px, 2.2vmin, 26px);
+  color: #2b6b86;
+  margin-bottom: clamp(8px, 1.4vmin, 14px);
+}
+.mod-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 1.4vmin, 14px); }
+.mod-chip {
+  min-width: clamp(96px, 13vmin, 170px);
+  padding: clamp(8px, 1.4vmin, 14px) clamp(12px, 2vmin, 22px);
+  border: none; border-radius: clamp(14px, 2.4vmin, 22px);
+  background: #eef6fb; color: #14435f; cursor: pointer;
+  font-family: var(--kai);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: transform .15s ease, background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.mod-chip .mn { font-size: clamp(18px, 2.8vmin, 32px); }
+.mod-chip .mc { font-size: clamp(12px, 1.8vmin, 20px); color: #6b93a8; }
+.mod-chip:active { transform: scale(.93); }
+.mod-chip.on {
+  background: linear-gradient(#ffd24a, #ffb52e);
+  color: #7a3d00;
+  box-shadow: 0 3px 0 #d98f12;
+}
+.mod-chip.on .mc { color: #a15c10; }

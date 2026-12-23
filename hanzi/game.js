@@ -6,7 +6,8 @@
 
   var C = window.CONFIG;
   var A = window.GameAudio;
-  var HANZI = window.HANZI;
+  var MODULES = window.HANZI_MODULES || [{ id: 1, name: '全部汉字', chars: window.HANZI }];
+  var ACTIVE = window.HANZI;   // 本次游戏实际用的字库（所选模块合集，start() 时重建）
 
   var stage = document.getElementById('stage');
   var shipsEl = document.getElementById('ships');
@@ -100,7 +101,7 @@
     var onScreen = {};
     state.ships.forEach(function (s) { onScreen[s.data.c] = 1; });
     var rest = [];
-    HANZI.forEach(function (d) {
+    ACTIVE.forEach(function (d) {
       // 同屏内仍然不许重复（不然两条船写着同一个字，孩子会懵）；
       // 但已经认识的字是否再来一遍，由 REUSE_LEARNED 决定
       if (onScreen[d.c]) return;
@@ -412,7 +413,7 @@
     if (idx >= 0) state.ships.splice(idx, 1);
     setTimeout(function () { if (s.el.parentNode) s.el.parentNode.removeChild(s.el); }, 1250);
 
-    if (state.learnedCount >= HANZI.length) {
+    if (state.learnedCount >= ACTIVE.length) {
       setTimeout(win, 1400);
       return;
     }
@@ -461,6 +462,71 @@
     update(dt);
   }
 
+  // ---------- 模块选择（首屏，可多选；选择会记住） ----------
+  var MODULE_KEY = 'hanzi_modules';
+  var selMods = [];
+  var modChipsEl = document.getElementById('modChips');
+
+  function findModule(id) {
+    for (var i = 0; i < MODULES.length; i++) if (MODULES[i].id === id) return MODULES[i];
+    return null;
+  }
+
+  function loadModules() {
+    try { selMods = JSON.parse(localStorage.getItem(MODULE_KEY)) || []; } catch (e) { selMods = []; }
+    if (!Array.isArray(selMods)) selMods = [];
+    selMods = selMods.filter(function (id) { return findModule(id); });
+    if (!selMods.length) selMods = [MODULES[0].id];   // 默认先玩模块一
+  }
+
+  function saveModules() {
+    try { localStorage.setItem(MODULE_KEY, JSON.stringify(selMods)); } catch (e) {}
+  }
+
+  // 把所选模块的字合并成一个字库（重复的字只留一次）
+  function buildActive() {
+    var seen = {}, out = [];
+    selMods.forEach(function (id) {
+      var m = findModule(id);
+      if (!m) return;
+      m.chars.forEach(function (d) {
+        if (!seen[d.c]) { seen[d.c] = 1; out.push(d); }
+      });
+    });
+    return out;
+  }
+
+  function buildModChips() {
+    if (!modChipsEl) return;
+    modChipsEl.innerHTML = '';
+    MODULES.forEach(function (m) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mod-chip' + (selMods.indexOf(m.id) >= 0 ? ' on' : '');
+      b.setAttribute('data-id', m.id);
+      b.innerHTML =
+        '<span class="mn">' + m.name + '</span>' +
+        '<span class="mc">' + (m.desc ? m.desc + ' · ' : '') + m.chars.length + '字</span>';
+      modChipsEl.appendChild(b);
+    });
+  }
+
+  modChipsEl.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.mod-chip') : null;
+    if (!b) return;
+    var id = Number(b.getAttribute('data-id'));
+    var i = selMods.indexOf(id);
+    if (i >= 0) {
+      if (selMods.length === 1) { toast('至少要选一个模块哦', W / 2, H / 2); return; }
+      selMods.splice(i, 1);
+      b.classList.remove('on');
+    } else {
+      selMods.push(id);
+      b.classList.add('on');
+    }
+    saveModules();
+  });
+
   // ---------- 流程控制 ----------
   function start() {
     state.running = true;
@@ -477,6 +543,8 @@
     state.spawnAcc = C.SPAWN_INTERVAL_MS;   // 立刻先来一艘
     state.target = null;
     state.readCount = 0;
+    ACTIVE = buildActive();     // 按首屏选的模块重建本次字库
+    document.getElementById('learnedTotal').textContent = '/' + ACTIVE.length;
     laneDirs = [];                          // 重新随机左右方向
     updateHud();
     measure();
@@ -514,7 +582,7 @@
     startScreen.classList.remove('gone');
     startScreen.querySelector('h1').textContent = '🎉 全部认识啦！';
     startScreen.querySelector('.lead').textContent =
-      '一共 ' + HANZI.length + ' 个字，得分 ' + state.score + ' 分。再来一轮吗？';
+      '本次选了 ' + ACTIVE.length + ' 个字，得分 ' + state.score + ' 分。再来一轮吗？';
     startBtn.textContent = '▶ 再玩一次';
   }
 
@@ -700,6 +768,8 @@
     setVhUnit();
     loadCount();          // 上次选的字数（localStorage），没有就用 config.js 的默认值
     buildChips();
+    loadModules();        // 上次选的汉字模块（localStorage），没有就默认模块一
+    buildModChips();
     // 目标船的描金边提示默认关闭（所有人船长得一样，必须靠听读音认字）
     document.body.classList.toggle('hl', !!C.TARGET_HIGHLIGHT);
     A.init();
